@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>กินยายัง — Smart Pill Dispenser (Interactive Demo)</title>
+  <meta name="claude:search" content="Interactive demo of ginya yang (กินยายัง), a smart pill dispenser concept. Rotate a 3D model of the device in a kitchen scene, tap its oval touchscreen to dispense sample pills, look inside in x-ray and exploded views, and use a simulated caregiver phone app with a live camera view, chat notifications and reports. Teal device, forest green and ivory interface, Thai language. All data is fictional demonstration data.">
+  <meta name="description" content="สาธิตกล่องจ่ายยาอัจฉริยะ กินยายัง แบบ 3D พร้อมแอปผู้ดูแลและ LINE จำลอง">
+  <link rel="icon" type="image/svg+xml" href="src/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles/main.css">
+  <link rel="stylesheet" href="src/styles/phone.css">
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js", "three/addons/environments/RoomEnvironment.js": "./vendor/RoomEnvironment.js" } }
+  </script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/lucide.min.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#" aria-label="กินยายัง">
+      <img class="brand-logo" src="src/assets/logo.svg" alt="ginya yang">
+      <span><small>Smart Pill Dispenser</small></span>
+    </a>
+    <nav class="nav-links" aria-label="ส่วนของเว็บไซต์">
+      <button data-go="device">ตัวเครื่อง 3D</button>
+      <button data-go="inside">กลไกภายใน</button>
+      <button data-go="app">แอปพลิเคชัน</button>
+      <button data-go="try">ทดลองใช้งาน</button>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn-primary" id="btn-tour"><i data-lucide="play"></i><span>เริ่มสาธิต</span></button>
+      <button class="icon-btn" id="btn-sound" aria-label="เปิด/ปิดเสียง" title="เปิด/ปิดเสียง"><i data-lucide="volume-2"></i></button>
+      <button class="icon-btn" id="btn-full" aria-label="เต็มจอ" title="เต็มจอ"><i data-lucide="maximize"></i></button>
+    </div>
+  </header>
+
+  <div class="mobile-switch" role="tablist">
+    <button data-pane="device" class="on" role="tab">ตัวเครื่อง</button>
+    <button data-pane="app" role="tab">แอปผู้ดูแล <span class="ms-badge" id="ms-badge" hidden></span></button>
+  </div>
+
+  <main class="experience" id="experience" data-pane="device">
+    <section class="stage" id="stage" aria-label="ตัวเครื่อง 3 มิติ">
+      <div id="stage-canvas"></div>
+      <div class="pip-bar"><span>ตัวเครื่อง 3D</span><button id="pip-min" title="ย่อ/ขยายหน้าต่าง" aria-label="ย่อหรือขยายหน้าต่างตัวเครื่อง"><i data-lucide="minus"></i></button><button id="pip-expand" title="เปิดเต็มจอ" aria-label="เปิดตัวเครื่องเต็มจอ"><i data-lucide="maximize-2"></i></button></div>
+      <div id="hotspots"></div>
+
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="โหมดมุมมอง">
+          <button data-mode="exterior" class="on">ภายนอก</button>
+          <button data-mode="xray">ดูภายใน</button>
+          <button data-mode="explode">แยกชิ้นส่วน</button>
+        </div>
+        <div class="tools">
+          <button data-stage="auto" title="หมุนอัตโนมัติ"><i data-lucide="rotate-3d"></i><span>หมุนอัตโนมัติ</span></button>
+          <button data-stage="front" title="มุมด้านหน้า"><i data-lucide="square"></i><span>ด้านหน้า</span></button>
+          <button data-stage="side" title="มุมด้านข้าง"><i data-lucide="panel-right"></i><span>ด้านข้าง</span></button>
+          <button data-stage="rear" title="มุมด้านหลัง"><i data-lucide="flip-horizontal-2"></i><span>ด้านหลัง</span></button>
+          <button data-stage="top" title="มุมด้านบน"><i data-lucide="arrow-down-to-line"></i><span>ด้านบน</span></button>
+          <button data-stage="hot" class="on" title="แสดงจุดอธิบาย"><i data-lucide="map-pin"></i><span>จุดอธิบาย</span></button>
+          <button data-stage="reset" title="กลับมุมเริ่มต้น"><i data-lucide="rotate-ccw"></i><span>มุมเริ่มต้น</span></button>
+        </div>
+        <div id="explode-row" hidden>
+          <label for="explode-slider">ระยะแยกชิ้น</label>
+          <input type="range" id="explode-slider" min="0.15" max="1.5" step="0.01" value="1">
+          <button data-mode="exterior" class="btn-ghost">ประกอบกลับ</button>
+        </div>
+      </div>
+
+      <div class="demo-tag"><span class="pulse"></span>โหมดสาธิต • ข้อมูลและเหตุการณ์ทั้งหมดเป็นการจำลอง</div>
+      <div id="info-card" hidden></div>
+      <div id="refill-panel" hidden></div>
+      <div id="tour-bar" hidden></div>
+      <div class="stage-hint">ลากเพื่อหมุน • เลื่อนเพื่อซูม • แตะจอ ถ้วยยา และฝาเติมยาบนตัวเครื่องได้</div>
+    </section>
+
+    <section class="phone-wrap" id="phone-wrap" aria-label="แอปพลิเคชันผู้ดูแล">
+      <div class="phone" id="phone">
+        <div class="phone-island"></div>
+        <div class="phone-screen" id="phone-screen"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="scenario" id="scenario" aria-label="ทดลองสถานการณ์"></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="boot-error" hidden></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

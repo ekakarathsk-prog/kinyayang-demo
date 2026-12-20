@@ -1,0 +1,16 @@
+{
+  "name": "kinyayang-interactive-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "กินยายัง — Interactive 3D smart pill dispenser demo (static ES modules; Node is optional)",
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File serve.ps1",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

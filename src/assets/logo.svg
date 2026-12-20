@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 110 1340 730" role="img" aria-label="ginya yang">
+  <g fill="none" stroke="#055E50" stroke-width="49" stroke-linejoin="round">
+    <circle cx="232" cy="335" r="86"/>
+    <path d="M318 232V430C318 500 255 520 225 520C190 520 165 505 150 490"/>
+    <path d="M393 232V442"/>
+    <path d="M468 442V322A73 73 0 0 1 614 322V442"/>
+    <path d="M660 232L743 405"/>
+    <path d="M845 232L700 580C640 720 540 780 420 770"/>
+    <circle cx="965" cy="335" r="86"/>
+    <path d="M1052 335V442"/>
+    <circle cx="860" cy="615" r="86"/>
+    <path d="M945 615V722"/>
+    <path d="M1015 722V600A71.5 71.5 0 0 1 1158 600V722"/>
+    <circle cx="1308" cy="612" r="86"/>
+    <path d="M1394 510V710C1394 780 1330 800 1300 800C1265 800 1240 785 1225 770"/>
+  </g>
+  <g fill="#055E50"><circle cx="150" cy="490" r="24.5"/><circle cx="420" cy="770" r="24.5"/><circle cx="1225" cy="770" r="24.5"/></g>
+  <g transform="rotate(35 392 170)">
+    <path d="M372 174V152a20 20 0 0 1 40 0v22z" fill="#7BB88D"/>
+    <path d="M372 180h40v20a20 20 0 0 1-40 0z" fill="#055E50"/>
+  </g>
+</svg>
