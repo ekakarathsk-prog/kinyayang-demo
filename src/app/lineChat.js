@@ -25,33 +25,37 @@ function todayHtml() {
 function bubble(m) {
   if (m.from === 'me') return `<div class="lm me"><small>อ่านแล้ว<br>${m.time}</small><div class="lb">${esc(m.text)}</div></div>`;
   const btns = (m.buttons || []).map((b, i) => `<button class="${i === 0 ? 'pri' : ''}" data-act="${b.act}" ${b.arg ? `data-arg="${esc(b.arg)}"` : ''}>${b.label}</button>`).join('');
-  return `<div class="lm bot">${BOT}<div class="lcard ${m.urgent ? 'urgent' : ''}">
-    <div class="lt">${m.urgent ? '<span class="bang">!</span>' : ''}<b>${esc(m.title || '')}</b></div>
-    ${m.text ? `<p>${esc(m.text)}</p>` : ''}${m.kind === 'today' ? todayHtml() : ''}
-    ${btns ? `<div class="lbtns">${btns}</div>` : ''}</div><small>${m.time}</small></div>`;
+  const isCard = btns || m.kind === 'today' || m.urgent;
+  const inner = isCard
+    ? `<div class="lcard ${m.urgent ? 'urgent' : ''}"><div class="lc-body"><div class="lt">${m.urgent ? '<span class="bang">!</span>' : ''}<b>${esc(m.title || '')}</b></div>
+        ${m.text ? `<p>${esc(m.text)}</p>` : ''}${m.kind === 'today' ? todayHtml() : ''}</div>${btns ? `<div class="lbtns">${btns}</div>` : ''}</div>`
+    : `<div class="lb in">${m.title ? `<b>${esc(m.title)}</b>` : ''}${m.title && m.text ? '<br>' : ''}${m.text ? esc(m.text) : ''}</div>`;
+  return `<div class="lm bot">${BOT}<div class="lcol"><span class="lname">กินยายัง</span><div class="lrow">${inner}<small>${m.time}</small></div></div></div>`;
 }
 
 export function renderLine() {
   const msgs = state.line.messages.slice(-40);
   const quick = ['ยาวันนี้', 'แม่เป็นยังไงบ้าง', 'ส่งเสียงเตือน', 'ขอบคุณค่ะ'];
   return `<div class="line">
-    <header class="line-hd"><button data-act="nav" data-arg="home" aria-label="กลับไปแอป">${ic('chevron-left')}<span>แอป</span></button>
-      <div class="ttl">${ic('shield-check')}<b>กินยายัง</b><small>บัญชีทางการ (จำลอง)</small></div>
-      <button data-act="nav" data-arg="notifications" aria-label="ประวัติแจ้งเตือน">${ic('bell')}</button></header>
-    <div class="line-body" id="line-body"><div class="line-day">วันนี้ • การสนทนาจำลอง</div>${msgs.map(bubble).join('')}</div>
+    <header class="line-hd"><button class="back" data-act="nav" data-arg="home" aria-label="กลับไปแอป">${ic('chevron-left')}</button>
+      <div class="ttl"><span class="oa" title="บัญชีทางการ (จำลอง)">${ic('shield-check')}</span><b>กินยายัง</b></div>
+      <button data-act="line-reply" data-arg="ยาวันนี้" aria-label="ค้นหา: ยาวันนี้">${ic('search')}</button>
+      <button data-act="nav" data-arg="notifications" aria-label="ประวัติแจ้งเตือน">${ic('scroll-text')}</button>
+      <button data-act="line-menu" aria-label="เมนู">${ic('menu')}</button></header>
+    <div class="line-body" id="line-body"><div class="line-day">วันนี้</div><div class="line-sys">การสนทนาจำลองเพื่อการสาธิต ไม่ได้เชื่อมต่อ LINE จริง</div>${msgs.map(bubble).join('')}</div>
     <div class="quick">${quick.map((q) => `<button data-act="line-reply" data-arg="${q}">${q}</button>`).join('')}</div>
-    <div class="line-input"><button data-act="line-menu" aria-label="สลับเมนู">${ic(L.menuOpen ? 'keyboard' : 'layout-grid')}</button>
-      <input id="line-input" type="text" placeholder="พิมพ์ข้อความถึงบอต…" autocomplete="off"><button data-act="line-send" aria-label="ส่ง">${ic('send')}</button></div>
-    ${L.menuOpen ? `<div class="rich">
+    ${L.menuOpen ? `<div class="rich-bar"><button data-act="line-menu" aria-label="เปิดแป้นพิมพ์">${ic('keyboard')}</button><button class="lbl" data-act="line-menu">เมนู ${ic('chevron-down')}</button></div>
+    <div class="rich">
       <button data-act="line-today">${ic('pill')}<span>ยาวันนี้</span></button>
       <button data-act="nav" data-arg="camera">${ic('video')}<span>กล้องสด</span></button>
       <button data-act="nav" data-arg="reports">${ic('clipboard-check')}<span>รายงาน</span></button>
       <button data-act="nav" data-arg="notifications">${ic('bell')}<span>แจ้งเตือน</span></button>
       <button data-act="refill-start">${ic('package-plus')}<span>เติมยา</span></button>
-      <button data-act="nav" data-arg="home" class="open">${ic('smartphone')}<span>เปิดแอป</span></button></div>` : ''}
+      <button data-act="nav" data-arg="home" class="open">${ic('smartphone')}<span>เปิดแอป</span></button></div>`
+    : `<div class="line-input"><button data-act="line-menu" aria-label="เปิดเมนู">${ic('menu')}</button><button data-act="sheet" data-arg="photo" aria-label="ส่งรูป">${ic('camera')}</button><button data-act="sheet" data-arg="photo" aria-label="รูปภาพ">${ic('image')}</button>
+      <div class="field"><input id="line-input" type="text" placeholder="Aa" autocomplete="off">${ic('smile')}</div><button class="send" data-act="line-send" aria-label="ส่ง">${ic('send')}</button></div>`}
   </div>`;
 }
-
 function todaySummary() {
   const n = A.pickedCount();
   const missed = state.medication.schedule.filter((d) => d.status === 'missed').length;
@@ -81,7 +85,7 @@ export const lineActs = {
     inp.value = '';
     meSay(text); respond(text, ctx);
   },
-  'line-menu': () => { L.menuOpen = !L.menuOpen; },
+  'line-menu': () => { L.menuOpen = !L.menuOpen; emit('LINE_MESSAGE'); },
 };
 
 export function afterLine(root) {
